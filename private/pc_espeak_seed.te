@@ -1,0 +1,19 @@
+# LineageOS for PCs: pc-espeak-voices.sh (device/pc/pc_x86_64, a11y/), run by init at post-fs-data, copies eSpeak NG's
+# voice data into /data/user_de/<user>/com.reecedunn.espeak/app_voices for every user, user 0 (the login screen, where
+# no activity may start) included, and gives the copy the app's owner, label and modes. Its rules are in
+# device/pc/pc_x86_64 (sepolicy/private/pc_espeak_seed.te). The type is declared here so that the app data neverallows
+# can except it by name, and only it.
+# owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write
+# any app's data; keep the domain tiny.
+type pc_espeak_seed, domain, coredomain, mlstrustedsubject;
+type pc_espeak_seed_exec, system_file_type, exec_type, file_type;
+
+# What keeps the exception small. The app data neverallows of domain.te and mlstrustedsubject.te except this domain
+# for app_data_file only: never other apps' types (privileged apps, storage areas), never as anything but plain folders
+# and files, never run or mapped. No capability but chown (the copy given to the app's uid) and dac_override (the app's
+# folders are 0700 and its own).
+neverallow pc_espeak_seed { app_data_file_type -app_data_file }:dir_file_class_set *;
+neverallow pc_espeak_seed app_data_file:{ lnk_file chr_file blk_file sock_file fifo_file } *;
+neverallow pc_espeak_seed app_data_file:file { execute execute_no_trans entrypoint map };
+neverallow pc_espeak_seed self:global_capability_class_set ~{ chown dac_override };
+neverallow pc_espeak_seed self:global_capability2_class_set *;

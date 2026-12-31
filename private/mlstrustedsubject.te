@@ -6,6 +6,8 @@
 
 neverallow {
   mlstrustedsubject
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -artd # compile secondary dex files
   -installd
   -mediaprovider_app
@@ -17,6 +19,8 @@ neverallow {
 
 neverallow {
   mlstrustedsubject
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -artd # compile secondary dex files
   -installd
   -mediaprovider_app
@@ -38,6 +42,8 @@ is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `
 
 neverallow {
   mlstrustedsubject
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -artd # compile secondary dex files
   -installd
   -mediaprovider_app

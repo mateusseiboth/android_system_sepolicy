@@ -1781,6 +1781,8 @@ neverallow {
 # Services should respect app sandboxes
 neverallow {
   domain
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -appdomain
   -artd # compile secondary dex files
   -installd # creation of sandbox
@@ -1803,6 +1805,8 @@ is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `
 # directories.
 neverallow {
   domain
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -adbd
   -appdomain
   -app_zygote
@@ -1853,6 +1857,8 @@ is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `
 # restorecon and package install/uninstall.
 neverallow {
   domain
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -appdomain
   -artd # compile secondary dex files
   -installd
@@ -1876,6 +1882,8 @@ is_flag_enabled(RELEASE_UNLOCKED_STORAGE_API, `
 
 neverallow {
   domain
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -appdomain
   -app_zygote
   -artd # compile secondary dex files
@@ -1889,6 +1897,8 @@ neverallow {
 
 neverallow {
   domain
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -appdomain
   -artd # compile secondary dex files
   -installd # creation of sandbox
@@ -1900,6 +1910,8 @@ neverallow {
 
 neverallow {
   domain
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0; app_data_file is shared by all apps, so this domain can write any app's data; keep the domain tiny (pc_espeak_seed.te)
+  -pc_espeak_seed
   -artd # compile secondary dex files
   -installd
 } {
@@ -2121,6 +2133,8 @@ define(`dac_override_allowed', `{
   userdebug_or_eng(`overlay_remounter')
   pc_container_runtime
   pc_disk_manager
+  # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0. app_data_file is shared by all apps, so this domain can write the data of any app. Keep the domain tiny (pc_espeak_seed.te)
+  pc_espeak_seed
   pc_system_installer
 }')
 neverallow ~dac_override_allowed self:global_capability_class_set dac_override;
