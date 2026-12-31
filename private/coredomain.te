@@ -166,7 +166,12 @@ full_treble_only(`
     -ueventd
     is_flag_enabled(RELEASE_AVF_ENABLE_DEVICE_ASSIGNMENT, `-vfio_handler')
     -vold
+    -pc_hardware_sysfs_reader # LineageOS for PCs: reads only, see below
   } sysfs:file no_rw_file_perms;
+  # LineageOS for PCs: the PC services read plain sysfs (private/attributes). Only Disks writes there: the delete file of a disk
+  # (SCSI) or the remove file of its USB device, to power it off before it is unplugged.
+  neverallow { pc_hardware_sysfs_reader -pc_disk_manager } sysfs:file no_w_file_perms;
+  neverallow pc_disk_manager sysfs:file { create link relabelfrom rename setattr unlink };
 
   # /dev
   neverallow {

@@ -49,6 +49,13 @@ attribute pc_container_file;
 # on mounting file systems and dac_override (domain.te).
 attribute pc_disk_manager;
 
+# LineageOS for PCs: our platform services that tell which PC and which hardware they run on (pc-containerd, pc-installd,
+# pc-disksd, the firmware downloader, pc-tablet.sh, Diagnostics in system_app) read plain sysfs: PCI, USB and DMI IDs,
+# the disks' attributes. Those paths differ from PC to PC (pci0000:00, pci10000:00, usbN...), so genfs_contexts cannot
+# label them as a phone's device tree does. Excepted from reading sysfs:file (coredomain.te, Treble); writing stays
+# forbidden but for pc_disk_manager's power-off (delete, remove).
+attribute pc_hardware_sysfs_reader;
+
 # LineageOS for PCs: pc-installd (packages/apps/PcInstaller), the installer and updater. It mounts system.img and the
 # install partitions (ext4, erofs, f2fs, btrfs), and an install in folder form copies every file of the system with its
 # security.selinux into the install folder, so it writes and relabels files with system and vendor types there (the
