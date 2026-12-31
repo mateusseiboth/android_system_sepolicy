@@ -5,9 +5,10 @@ type crosvm_domain_tmpfs, file_type;
 allow crosvm_domain vm_manager_device_type:chr_file rw_file_perms;
 
 # Most other domains shouldn't access /dev/kvm.
-neverallow { domain -crosvm_domain -ueventd -shell } kvm_device:chr_file getattr;
-neverallow { domain -crosvm_domain -ueventd } kvm_device:chr_file ~getattr;
-neverallowxperm { domain -crosvm_domain } kvm_device:chr_file ioctl ~{ KVM_CHECK_EXTENSION };
+# LineageOS for PCs: a Linux container given /dev/kvm (Terminal > USB devices and drives) runs its own VMs (QEMU).
+neverallow { domain -crosvm_domain -ueventd -shell -pc_container_runtime } kvm_device:chr_file getattr;
+neverallow { domain -crosvm_domain -ueventd -pc_container_runtime } kvm_device:chr_file ~getattr;
+neverallowxperm { domain -crosvm_domain -pc_container_runtime } kvm_device:chr_file ioctl ~{ KVM_CHECK_EXTENSION };
 
 # Most other domains shouldn't access other vm managers either.
 # These restrictions need to be slightly looser than for kvm_device to allow

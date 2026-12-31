@@ -30,3 +30,11 @@ expandattribute update_provider false;
 # of the OMAPI services. Remove once the RELEASE_NATIVE_OMAPI flag is cleaned
 # up and the app-based implementation is removed.
 attribute omapi_server;
+
+# LineageOS for PCs: pc-containerd (packages/apps/PcTerminal containerd), the Linux containers' runtime. It mounts each
+# container's proc, sysfs, tmpfs, devpts, cgroup2 and mqueue, enters the containers' namespaces, works in their root
+# file systems as their id-mapped owners and lets their package managers set file capabilities; the programs in a
+# container use SysV IPC among themselves and /dev/kvm when the person gives it to the container. Excepted from the
+# neverallows on mounting file systems, sys_ptrace, dac_override, setfcap, SysV IPC (domain.te), /dev/kvm (crosvm.te)
+# and finding netd's service for its VPN routing (netd.te; the containers have no /dev/binder).
+attribute pc_container_runtime;

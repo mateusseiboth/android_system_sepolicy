@@ -179,6 +179,7 @@ neverallow {
     -network_stack
     -netd
     -netutils_wrapper
+    -pc_container_runtime # LineageOS for PCs: ndc network users add|remove, routing the containers' uids into a VPN
 } netd_service:service_manager find;
 
 # only system_server, dumpstate and network stack app may find dnsresolver service
