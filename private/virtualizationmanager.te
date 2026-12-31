@@ -160,11 +160,13 @@ neverallow {
   domain
   recovery_only(`userdebug_or_eng(`-fastbootd')')
   userdebug_or_eng(`-overlay_remounter')
+  -pc_system_installer # LineageOS for PCs: the copy of /vendor/etc/avf/microdroid in an install folder
 } vendor_microdroid_file:dir no_w_dir_perms;
 neverallow {
   domain
   recovery_only(`userdebug_or_eng(`-fastbootd')')
   userdebug_or_eng(`-overlay_remounter')
+  -pc_system_installer # LineageOS for PCs: the copy of /vendor/etc/avf/microdroid in an install folder
 } vendor_microdroid_file:file no_w_file_perms;
 
 # Allow reading files under /proc/[crosvm pid]/, for collecting CPU & memory usage inside VM.

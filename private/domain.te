@@ -1447,7 +1447,10 @@ neverallow {
   -installd # for relabelfrom and unlink, check for this in explicit neverallow
   -vold_prepare_subdirs # For unlink
   with_asan(`-asan_extract')
+  -pc_system_installer # LineageOS for PCs: unlink only, see below
 } system_data_file:file no_w_file_perms;
+# LineageOS for PCs: pc_system_installer removes the files of /data/system/package_cache after an update, nothing else.
+neverallow pc_system_installer system_data_file:file { append create link relabelfrom rename setattr write };
 # do not grant anything greater than r_file_perms and relabelfrom unlink
 # to installd
 neverallow installd system_data_file:file ~{ r_file_perms relabelfrom unlink };
@@ -2190,7 +2193,10 @@ full_treble_only(`
     -ueventd
     userdebug_or_eng(`-overlay_remounter')
     -prefetch
+    -pc_system_installer # LineageOS for PCs: writes the vendor files of the system into an install folder, see below
   } vendor_file:file { no_w_file_perms no_x_file_perms open };
+  # LineageOS for PCs: pc_system_installer copies vendor files, it never runs them.
+  neverallow pc_system_installer vendor_file:file no_x_file_perms;
 ')
 
 # Vendor domains are not permitted to initiate communications to core domain sockets
@@ -2238,6 +2244,7 @@ full_treble_only(`
     -vold # loads incremental fs driver
     -prefetch
     userdebug_or_eng(`-overlay_remounter')
+    -pc_system_installer # LineageOS for PCs: copies the vendor files of the system into an install folder, see below
   } {
     vendor_file_type
     -same_process_hal_file
@@ -2262,6 +2269,14 @@ full_treble_only(`
     -vndk_sp_file
     -vendor_aconfig_storage_file
   }:file *;
+  # LineageOS for PCs: pc_system_installer copies vendor files, it never runs them (the libraries every coredomain loads
+  # aside: same_process_hal_file, vndk_sp_file, vendor_public_lib_file).
+  neverallow pc_system_installer {
+    vendor_file_type
+    -same_process_hal_file
+    -vndk_sp_file
+    -vendor_public_lib_file
+  }:file { execute execute_no_trans entrypoint };
 ')
 
 # mlsvendorcompat is only for compatibility support for older vendor

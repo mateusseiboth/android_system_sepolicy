@@ -48,5 +48,7 @@ attribute pc_disk_manager;
 # install partitions (ext4, erofs, f2fs, btrfs), and an install in folder form copies every file of the system with its
 # security.selinux into the install folder, so it writes and relabels files with system and vendor types there (the
 # install folder, never the running /system), with their file capabilities. Excepted from the neverallows on mounting
-# file systems, dac_override, setfcap and writing or relabeling system/vendor file types (domain.te).
+# file systems, dac_override, setfcap and writing or relabeling system/vendor file types (domain.te); reading and
+# writing, never running, vendor files (domain.te, coredomain.te, virtualizationmanager.te, Treble); unlinking
+# the files of /data/system/package_cache (domain.te).
 attribute pc_system_installer;
