@@ -1582,8 +1582,10 @@ neverallow * ~{ system_file_type vendor_file_type rootfs system_dlkm_file_type }
 # Only allow filesystem caps to be set at build time. Runtime changes
 # to filesystem capabilities are not permitted.
 # LineageOS for PCs: a Linux container's package manager sets file capabilities inside its own root file system, and
-# the installer copies the system's files with their security.capability into an install folder.
-neverallow { domain -pc_container_runtime -pc_system_installer } self:global_capability_class_set setfcap;
+# the installer copies the system's files with their security.capability into an install folder. pc-disksd sets no
+# file capability: the kernel asks CAP_SETFCAP for a user namespace map that maps uid 0 (verify_root_map), which its
+# id-mapped mounts of the person's disks write so that root keeps root's files (#687).
+neverallow { domain -pc_container_runtime -pc_system_installer -pc_disk_manager } self:global_capability_class_set setfcap;
 
 # Enforce AT_SECURE for executing crash_dump.
 neverallow domain crash_dump:process noatsecure;

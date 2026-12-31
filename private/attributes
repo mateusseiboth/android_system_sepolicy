@@ -46,7 +46,7 @@ attribute pc_container_file;
 
 # LineageOS for PCs: pc-disksd (packages/apps/PcDisks), the disk manager. It mounts the person's ext4, f2fs and btrfs
 # partitions (labeledfs, with context= for the files) and takes ownership of their trees. Excepted from the neverallows
-# on mounting file systems and dac_override (domain.te).
+# on mounting file systems, dac_override and setfcap (domain.te; setfcap for its id-mapped mounts that map uid 0, #687).
 attribute pc_disk_manager;
 
 # LineageOS for PCs: our platform services that tell which PC and which hardware they run on (pc-containerd, pc-installd,
