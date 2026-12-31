@@ -43,3 +43,10 @@ attribute pc_container_runtime;
 # partitions (labeledfs, with context= for the files) and takes ownership of their trees. Excepted from the neverallows
 # on mounting file systems and dac_override (domain.te).
 attribute pc_disk_manager;
+
+# LineageOS for PCs: pc-installd (packages/apps/PcInstaller), the installer and updater. It mounts system.img and the
+# install partitions (ext4, erofs, f2fs, btrfs), and an install in folder form copies every file of the system with its
+# security.selinux into the install folder, so it writes and relabels files with system and vendor types there (the
+# install folder, never the running /system), with their file capabilities. Excepted from the neverallows on mounting
+# file systems, dac_override, setfcap and writing or relabeling system/vendor file types (domain.te).
+attribute pc_system_installer;

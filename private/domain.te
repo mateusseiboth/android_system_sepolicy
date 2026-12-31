@@ -796,13 +796,15 @@ neverallow {
     recovery_only(`userdebug_or_eng(`-fastbootd')')
     userdebug_or_eng(`-kernel')
     userdebug_or_eng(`-overlay_remounter')
+    -pc_system_installer # LineageOS for PCs: the system copied into an install folder, never the running /system
 } {
     system_file_type
     vendor_file_type
     exec_type
 }:dir_file_class_set { create write setattr relabelfrom append unlink link rename };
 
-neverallow { domain -kernel with_asan(`-asan_extract') userdebug_or_eng(`-overlay_remounter') } { system_file_type vendor_file_type exec_type }:dir_file_class_set relabelto;
+# LineageOS for PCs: pc_system_installer gives the copied system's files their labels in the install folder.
+neverallow { domain -kernel with_asan(`-asan_extract') userdebug_or_eng(`-overlay_remounter') -pc_system_installer } { system_file_type vendor_file_type exec_type }:dir_file_class_set relabelto;
 
 # Don't allow mounting on top of /system files or directories
 neverallow {
@@ -1571,8 +1573,9 @@ neverallow * ~{ system_file_type vendor_file_type rootfs system_dlkm_file_type }
 
 # Only allow filesystem caps to be set at build time. Runtime changes
 # to filesystem capabilities are not permitted.
-# LineageOS for PCs: a Linux container's package manager sets file capabilities inside its own root file system.
-neverallow { domain -pc_container_runtime } self:global_capability_class_set setfcap;
+# LineageOS for PCs: a Linux container's package manager sets file capabilities inside its own root file system, and
+# the installer copies the system's files with their security.capability into an install folder.
+neverallow { domain -pc_container_runtime -pc_system_installer } self:global_capability_class_set setfcap;
 
 # Enforce AT_SECURE for executing crash_dump.
 neverallow domain crash_dump:process noatsecure;
@@ -2085,6 +2088,7 @@ define(`dac_override_allowed', `{
   userdebug_or_eng(`overlay_remounter')
   pc_container_runtime
   pc_disk_manager
+  pc_system_installer
 }')
 neverallow ~dac_override_allowed self:global_capability_class_set dac_override;
 # Since the kernel checks dac_read_search before dac_override, domains that
@@ -2115,6 +2119,7 @@ neverallow {
     userdebug_or_eng(`-overlay_remounter')
     -pc_container_runtime # LineageOS for PCs: each container's proc, sysfs, tmpfs, devpts, cgroup2, mqueue
     -pc_disk_manager # LineageOS for PCs: the person's ext4, f2fs and btrfs partitions
+    -pc_system_installer # LineageOS for PCs: system.img and the install partitions
 } { fs_type
     -sdcard_type
     -fusefs_type
