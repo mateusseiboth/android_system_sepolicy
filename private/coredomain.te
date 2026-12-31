@@ -180,7 +180,12 @@ full_treble_only(`
     -fsck
     -init
     -ueventd
+    -kernel # LineageOS for PCs: see below
   } device:{ blk_file file } no_rw_file_perms;
+  # LineageOS for PCs: the devtmpfs of the initramfs (pc-init) has no labels of its own; once the policy is loaded the
+  # kdevtmpfs thread of the kernel still makes and removes its block nodes there (a USB disk, device-mapper) and sets their
+  # modes. It never opens them through that label.
+  neverallow kernel device:{ blk_file file } { open read write append };
 
   # debugfs
   neverallow {
