@@ -152,7 +152,11 @@ full_treble_only(`
     coredomain
     -init
     -vold
+    -pc_container_runtime # LineageOS for PCs: reads only, see below
   } proc:file no_rw_file_perms;
+  # LineageOS for PCs: a Linux container mounts its own proc, and its programs read the kernel files there as on any
+  # Linux system (those without a label of their own are proc). Reading only.
+  neverallow pc_container_runtime proc:file no_w_file_perms;
 
   # /sys
   neverallow {

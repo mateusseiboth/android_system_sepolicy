@@ -39,6 +39,11 @@ attribute omapi_server;
 # and finding netd's service for its VPN routing (netd.te; the containers have no /dev/binder).
 attribute pc_container_runtime;
 
+# LineageOS for PCs: the Linux containers' own files, the only ones pc_container_runtime may run from /data or rename as
+# a character device: their root file systems (/data/linux, pc_linux_data_file) and the memfds and tmpfs files of their
+# programs (pc_containerd_tmpfs). Both are declared in packages/apps/PcTerminal.
+attribute pc_container_file;
+
 # LineageOS for PCs: pc-disksd (packages/apps/PcDisks), the disk manager. It mounts the person's ext4, f2fs and btrfs
 # partitions (labeledfs, with context= for the files) and takes ownership of their trees. Excepted from the neverallows
 # on mounting file systems and dac_override (domain.te).

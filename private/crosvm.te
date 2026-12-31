@@ -13,8 +13,10 @@ neverallowxperm { domain -crosvm_domain -pc_container_runtime } kvm_device:chr_f
 # Most other domains shouldn't access other vm managers either.
 # These restrictions need to be slightly looser than for kvm_device to allow
 # for different implementations.
-neverallow { coredomain appdomain -crosvm_domain -ueventd -shell } vm_manager_device_type:chr_file getattr;
-neverallow { coredomain appdomain -crosvm_domain -ueventd } vm_manager_device_type:chr_file ~getattr;
+# LineageOS for PCs: pc_container_runtime, for /dev/kvm only (the neverallowxperm above and below keep the rest).
+neverallow { coredomain appdomain -crosvm_domain -ueventd -shell -pc_container_runtime } vm_manager_device_type:chr_file getattr;
+neverallow { coredomain appdomain -crosvm_domain -ueventd -pc_container_runtime } vm_manager_device_type:chr_file ~getattr;
+neverallow pc_container_runtime { vm_manager_device_type -kvm_device }:chr_file *;
 
 # Let crosvm create temporary files.
 tmpfs_domain(crosvm_domain)

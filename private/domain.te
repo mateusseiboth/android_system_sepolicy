@@ -759,7 +759,11 @@ neverallow { domain -kernel -init -recovery } block_device:blk_file { open read 
 # Do not allow renaming of block files or character files
 # Ability to do so can lead to possible use in an exploit chain
 # e.g. https://googleprojectzero.blogspot.com/2016/12/chrome-os-exploit-one-byte-overflow-and.html
-neverallow { domain userdebug_or_eng(`-overlay_remounter') } *:{ blk_file chr_file } rename;
+# LineageOS for PCs: overlayfs in a Linux container (Podman, Docker) renames its whiteouts, 0:0 character devices, into
+# place in the own root file system of the container. Nothing else, and never a block device.
+neverallow { domain userdebug_or_eng(`-overlay_remounter') -pc_container_runtime } *:{ blk_file chr_file } rename;
+neverallow pc_container_runtime ~pc_container_file:chr_file rename;
+neverallow pc_container_runtime *:blk_file rename;
 
 # Don't allow raw read/write/open access to generic devices.
 # Rather force a relabel to a more specific type.
@@ -1466,6 +1470,7 @@ neverallow {
   -init
   -runas
   -zygote
+  -pc_container_runtime # LineageOS for PCs: the Android shell of Terminal runs as the shell user, like the one of adb
 } shell:process { transition dyntransition };
 
 # Only domains spawned from zygote, runas and simpleperf_app_runner may have
@@ -1982,6 +1987,7 @@ neverallow {
     userdebug_or_eng(`-mediaextractor')
     userdebug_or_eng(`-mediaswcodec')
     userdebug_or_eng(`-overlay_remounter')
+    -pc_container_runtime # LineageOS for PCs: see below
 } {
     file_type
     -system_file_type
@@ -1991,6 +1997,19 @@ neverallow {
     -vendor_file_type
     -exec_type
     -postinstall_file
+}:file execute;
+# LineageOS for PCs: the programs of a Linux container are the files of its root file system, and its JITs map memfds
+# executable. pc_container_runtime runs those (pc_container_file) and nothing else outside the files of the system.
+neverallow pc_container_runtime {
+    file_type
+    -system_file_type
+    -system_lib_file
+    -system_bootstrap_lib_file
+    -system_linker_exec
+    -vendor_file_type
+    -exec_type
+    -postinstall_file
+    -pc_container_file
 }:file execute;
 
 # Only init is allowed to write cgroup.rc file
@@ -2054,12 +2073,23 @@ neverallow {
   domain
   -appdomain
   userdebug_or_eng(`-overlay_remounter')
+  -pc_container_runtime # LineageOS for PCs: see below
 } {
   data_file_type
   -apex_art_data_file
   -dalvikcache_data_file
   -system_data_file # shared libs in apks
   -apk_data_file
+}:file no_x_file_perms;
+# LineageOS for PCs: the programs of a Linux container live in its root file system under /data/linux; nothing else in /data
+# runs in pc_container_runtime.
+neverallow pc_container_runtime {
+  data_file_type
+  -apex_art_data_file
+  -dalvikcache_data_file
+  -system_data_file
+  -apk_data_file
+  -pc_container_file
 }:file no_x_file_perms;
 
 # Minimize dac_override and dac_read_search.
