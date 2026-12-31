@@ -38,3 +38,8 @@ attribute omapi_server;
 # neverallows on mounting file systems, sys_ptrace, dac_override, setfcap, SysV IPC (domain.te), /dev/kvm (crosvm.te)
 # and finding netd's service for its VPN routing (netd.te; the containers have no /dev/binder).
 attribute pc_container_runtime;
+
+# LineageOS for PCs: pc-disksd (packages/apps/PcDisks), the disk manager. It mounts the person's ext4, f2fs and btrfs
+# partitions (labeledfs, with context= for the files) and takes ownership of their trees. Excepted from the neverallows
+# on mounting file systems and dac_override (domain.te).
+attribute pc_disk_manager;
