@@ -761,7 +761,11 @@ neverallow { domain -kernel -init -recovery } block_device:blk_file { open read 
 # e.g. https://googleprojectzero.blogspot.com/2016/12/chrome-os-exploit-one-byte-overflow-and.html
 # LineageOS for PCs: overlayfs in a Linux container (Podman, Docker) renames its whiteouts, 0:0 character devices, into
 # place in the own root file system of the container. Nothing else, and never a block device.
-neverallow { domain userdebug_or_eng(`-overlay_remounter') -pc_container_runtime } *:{ blk_file chr_file } rename;
+# LineageOS for PCs: the writable system's overlay (#765) is mounted by pc-init before the policy loads, so the kernel
+# renames its whiteouts into the system's folders on userdebug builds, as overlay_remounter does for adb remount.
+neverallow { domain userdebug_or_eng(`-overlay_remounter') userdebug_or_eng(`-kernel') -pc_container_runtime } *:{ blk_file chr_file } rename;
+neverallow kernel ~{ system_file_type vendor_file_type }:chr_file rename;
+neverallow kernel *:blk_file rename;
 neverallow pc_container_runtime ~pc_container_file:chr_file rename;
 neverallow pc_container_runtime *:blk_file rename;
 
