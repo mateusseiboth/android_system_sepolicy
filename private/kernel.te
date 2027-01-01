@@ -216,7 +216,10 @@ neverallow kernel *:file { entrypoint execute_no_trans };
 # the kernel should not be accessing files owned by other users.
 # Instead of adding dac_{read_search,override}, fix the unix permissions
 # on files being accessed.
-neverallow kernel self:global_capability_class_set { dac_override dac_read_search };
+# LineageOS for PCs: the kernel is the mounter of the overlay root (pc-init mounts it before the policy loads), and
+# overlayfs checks the mounter, with the root credentials pc-init had, on the file behind every access. A file root
+# neither owns nor has a group of (logd, 0550 logd:logd) takes CAP_DAC_OVERRIDE for that check, and without it init
+# could not start logd. The neverallow stays for every other capability use of the kernel: it is no longer made here.
 
 # Nobody should be ptracing kernel threads
 neverallow * kernel:process ptrace;

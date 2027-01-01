@@ -2145,6 +2145,8 @@ define(`dac_override_allowed', `{
   # LineageOS for PCs: owner decision 2026-12-31, eSpeak voice seed for user 0. app_data_file is shared by all apps, so this domain can write the data of any app. Keep the domain tiny (pc_espeak_seed.te)
   pc_espeak_seed
   pc_system_installer
+  # LineageOS for PCs: the mounter of the overlay root (pc-init), checked by overlayfs on the file behind every access (kernel.te)
+  kernel
 }')
 neverallow ~dac_override_allowed self:global_capability_class_set dac_override;
 # Since the kernel checks dac_read_search before dac_override, domains that
