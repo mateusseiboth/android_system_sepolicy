@@ -1757,7 +1757,12 @@ neverallow {
   -storaged
   -system_server
   -pc_container_runtime # LineageOS for PCs: the containers' namespaces (/proc/<pid>/ns of their id-mapped init)
+  -pc_disk_manager # LineageOS for PCs: only in the user namespaces it makes for id-mapped mounts, see below
 } self:global_capability_class_set sys_ptrace;
+# LineageOS for PCs: pc-disksd (pc_disk_manager) writes the uid_map and gid_map of a child it made in a new user
+# namespace for an id-mapped mount; the /proc lookup of that child is a ptrace check in the child namespace. Owner
+# decision 2027-01-01. Never in the initial namespace (capability), so never over any other process.
+neverallow pc_disk_manager self:capability sys_ptrace;
 
 # Limit ability to generate hardware unique device ID attestations to priv_app_alls
 neverallow { domain -priv_app_all -gmscore_app } *:keystore2_key gen_unique_id;
