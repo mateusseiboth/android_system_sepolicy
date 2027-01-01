@@ -70,6 +70,7 @@ full_treble_only(`
         -prefetch
         userdebug_or_eng(`-overlay_remounter')
     -pc_system_installer # LineageOS for PCs: copies the vendor files of the system into an install folder
+    -kernel # LineageOS for PCs: the mounter of the overlay root (pc-init), checked on every read through it
     } vendor_app_file:dir { open read getattr search };
 ')
 
@@ -93,6 +94,7 @@ full_treble_only(`
         -prefetch
         userdebug_or_eng(`-overlay_remounter')
     -pc_system_installer # LineageOS for PCs: copies the vendor files of the system into an install folder
+    -kernel # LineageOS for PCs: the mounter of the overlay root (pc-init), checked on every read through it
     } vendor_app_file:file r_file_perms;
 ')
 
@@ -116,6 +118,7 @@ full_treble_only(`
         -prefetch
         userdebug_or_eng(`-overlay_remounter')
     -pc_system_installer # LineageOS for PCs: copies the vendor files of the system into an install folder
+    -kernel # LineageOS for PCs: the mounter of the overlay root (pc-init), checked on every read through it
     } vendor_overlay_file:dir { getattr open read search };
 ')
 
@@ -140,6 +143,7 @@ full_treble_only(`
         userdebug_or_eng(`-simpleperf_boot')
         userdebug_or_eng(`-overlay_remounter')
     -pc_system_installer # LineageOS for PCs: copies the vendor files of the system into an install folder
+    -kernel # LineageOS for PCs: the mounter of the overlay root (pc-init), checked on every read through it
     } vendor_overlay_file:file open;
 ')
 

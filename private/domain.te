@@ -762,9 +762,10 @@ neverallow { domain -kernel -init -recovery } block_device:blk_file { open read 
 # LineageOS for PCs: overlayfs in a Linux container (Podman, Docker) renames its whiteouts, 0:0 character devices, into
 # place in the own root file system of the container. Nothing else, and never a block device.
 # LineageOS for PCs: the writable system's overlay (#765) is mounted by pc-init before the policy loads, so the kernel
-# renames its whiteouts into the system's folders on userdebug builds, as overlay_remounter does for adb remount.
+# renames its whiteouts into the system's folders on userdebug builds, as overlay_remounter does for adb remount
+# (tmpfs ones on the live ISO, whose upper layer is in RAM).
 neverallow { domain userdebug_or_eng(`-overlay_remounter') userdebug_or_eng(`-kernel') -pc_container_runtime } *:{ blk_file chr_file } rename;
-neverallow kernel ~{ system_file_type vendor_file_type }:chr_file rename;
+neverallow kernel ~{ system_file_type vendor_file_type tmpfs }:chr_file rename;
 neverallow kernel *:blk_file rename;
 neverallow pc_container_runtime ~pc_container_file:chr_file rename;
 neverallow pc_container_runtime *:blk_file rename;
@@ -1233,6 +1234,7 @@ full_treble_only(`
         -shell
         -ueventd
         userdebug_or_eng(`-overlay_remounter')
+        -kernel # LineageOS for PCs: kernel is the mounter of the overlay root (pc-init), checked on every exec through it
     } vendor_shell_exec:file { execute execute_no_trans };
 ')
 
@@ -1399,7 +1401,8 @@ neverallow {
 # Nobody should be able to execute su on user builds.
 # On userdebug/eng builds, only dumpstate, shell, and
 # su itself execute su.
-neverallow { domain userdebug_or_eng(`-dumpstate -shell -su -overlay_remounter') } su_exec:file no_x_file_perms;
+# LineageOS for PCs: kernel is the mounter of the overlay root (pc-init), checked on every exec through it
+neverallow { domain userdebug_or_eng(`-dumpstate -shell -su -overlay_remounter') -kernel } su_exec:file no_x_file_perms;
 
 # Do not allow the introduction of new execmod rules. Text relocations
 # and modification of executable pages are unsafe.
@@ -1576,6 +1579,7 @@ neverallow {
   -profman
   -artd
   userdebug_or_eng(`-overlay_remounter')
+  -kernel # LineageOS for PCs: kernel is the mounter of the overlay root (pc-init), checked on every exec through it
 } profman_exec:file no_x_file_perms;
 
 # Enforce restrictions on kernel module origin.
@@ -1645,6 +1649,7 @@ full_treble_only(`
     coredomain
     -appdomain
     userdebug_or_eng(`-overlay_remounter')
+    -kernel # LineageOS for PCs: kernel is the mounter of the overlay root (pc-init), checked on every exec through it
   } {vendor_public_framework_file vendor_public_lib_file}:file { execute execute_no_trans };
 ')
 
@@ -2204,7 +2209,9 @@ neverallow {
   -init
   -installd
   -zygote
+  -kernel # LineageOS for PCs: the mounter of the overlay root (pc-init) stats /data_mirror, its mount point
 } mirror_data_file:dir *;
+neverallow kernel mirror_data_file:dir ~{ getattr search };
 
 # This property is being removed. Remove remaining access.
 neverallow { domain -init -system_server -vendor_init } net_dns_prop:property_service set;

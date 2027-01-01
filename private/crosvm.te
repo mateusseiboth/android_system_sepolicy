@@ -246,6 +246,7 @@ neverallow {
   -virtualizationmanager_domain
   -vmlauncher_app
   userdebug_or_eng(`-overlay_remounter')
+  -kernel # LineageOS for PCs: kernel is the mounter of the overlay root (pc-init), checked on every exec through it
 
   is_flag_enabled(RELEASE_AVF_ENABLE_EARLY_VM, `-early_virtmgr_domain')
 } crosvm_exec:file no_x_file_perms;
