@@ -56,11 +56,6 @@ attribute pc_disk_manager;
 # forbidden but for pc_disk_manager's power-off (delete, remove).
 attribute pc_hardware_sysfs_reader;
 
-# LineageOS for PCs: Task Manager (packages/apps/PcTaskManager, its own app domain pc_taskmanager_app in
-# device/pc/pc_x86_64) reads the /proc/<pid> files of every process, which AOSP keeps from apps but the shell (app.te,
-# app_domain in te_macros). Reading only. The macro names this private attribute: only private policy calls it.
-attribute pc_process_reader_app;
-
 # LineageOS for PCs: pc-installd (packages/apps/PcInstaller), the installer and updater. It mounts system.img and the
 # install partitions (ext4, erofs, f2fs, btrfs), and an install in folder form copies every file of the system with its
 # security.selinux into the install folder, so it writes and relabels files with system and vendor types there (the
